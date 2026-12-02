@@ -31,7 +31,7 @@ def _get_api_key():
 def _call_gemini(system: str, user: str, api_key: str) -> str:
     """Call Gemini REST API directly — no SDK needed. Free tier works."""
     _BASE = "https://generativelanguage.googleapis.com"
-    models = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-1.5-flash-8b"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]  # the 1.5 and 2.0 models were shut down by Google
     payload = {
         "system_instruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
@@ -39,10 +39,10 @@ def _call_gemini(system: str, user: str, api_key: str) -> str:
     }
     last_err = ""
     for model in models:
-        url = f"{_BASE}/v1beta/models/{model}:generateContent?key={api_key}"
+        url = f"{_BASE}/v1beta/models/{model}:generateContent"
         req = urllib.request.Request(
             url, data=json.dumps(payload).encode(),
-            headers={"Content-Type": "application/json"}, method="POST")
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key}, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
                 data = json.loads(r.read())
